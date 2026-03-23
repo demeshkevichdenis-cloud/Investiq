@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InvestIQ Terminal — AI-Powered M&A Intelligence</title>
+<meta name="description" content="Profesjonalna analiza M&A generowana przez AI w 60 sekund. Football Field wyceny, potencjalni nabywcy, scoring inwestycyjny.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500;700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090e;--bg2:#0f1118;--bg3:#161b26;
+  --b1:rgba(255,255,255,.07);--b2:rgba(255,255,255,.13);--b3:rgba(255,255,255,.22);
+  --s1:rgba(255,255,255,.03);--s2:rgba(255,255,255,.06);--s3:rgba(255,255,255,.1);
+  --tx:#e8ecf5;--mu:#68788f;--mu2:#9aa8bc;
+  --gold:#c8a94e;--gold2:#e6c96a;--golda:rgba(200,169,78,.12);
+  --teal:#00d4aa;--teal2:#00b894;
+  --vi:#6366f1;--amber:#f59e0b;--red:#ef4444;--green:#22c55e;
+  --r:11px;--rl:18px;
+  --fh:"Syne",sans-serif;--fb:"DM Sans",sans-serif;--fm:"IBM Plex Mono",monospace;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:var(--fb);background:var(--bg);color:var(--tx);min-height:100vh;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:var(--teal);text-decoration:none}a:hover{text-decoration:underline}
+button{cursor:pointer;font-family:var(--fb)}
+*{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.08) transparent}
+::selection{background:rgba(200,169,78,.25);color:var(--tx)}
+.amb{position:fixed;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:0;animation:ambf 20s ease-in-out infinite alternate}
+.a1{width:800px;height:800px;background:rgba(200,169,78,.05);top:-250px;right:-150px}
+.a2{width:700px;height:700px;background:rgba(99,102,241,.055);bottom:-250px;left:-150px;animation-delay:-10s}
+.a3{width:400px;height:400px;background:rgba(0,212,170,.03);top:40%;left:48%;animation-delay:-5s}
+@keyframes ambf{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.18) translate(20px,-15px)}}
+body::before{content:"";position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.025'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.3}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.18}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.reveal.vis{opacity:1;transform:translateY(0)}
+.rd1{transition-delay:.1s}.rd2{transition-delay:.22s}.rd3{transition-delay:.35s}.rd4{transition-delay:.48s}
+
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;transition:.3s;padding:0 24px}
+nav.sc{background:rgba(8,9,14,.93);backdrop-filter:blur(20px);border-bottom:1px solid var(--b1)}
+.ni{max-width:1140px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;height:66px}
+.nl{display:flex;align-items:center;gap:10px}
+.nb{font-family:var(--fh);font-size:1.22rem;font-weight:800;letter-spacing:-.4px;color:var(--tx)}
+.nv{font-family:var(--fm);font-size:.52rem;padding:2px 8px;border:1px solid rgba(200,169,78,.35);border-radius:3px;color:var(--gold);letter-spacing:1px}
+.nr{display:flex;align-items:center;gap:24px}
+.nlinks{display:flex;gap:22px;font-size:.83rem;color:var(--mu2)}
+.nlinks a{transition:.2s}.nlinks a:hover{color:var(--tx);text-decoration:none}
+.ncta{padding:9px 22px;background:var(--gold);color:var(--bg);border-radius:7px;font-weight:700;font-size:.8rem;transition:.22s;white-space:nowrap}
+.ncta:hover{background:var(--gold2);transform:translateY(-1px);box-shadow:0 6px 18px rgba(200,169,78,.28);text-decoration:none}
+@media(max-width:680px){.nlinks{display:none}}
+
+/* TICKER */
+.ticker-wrap{overflow:hidden;padding:12px 0;background:rgba(200,169,78,.05);border-top:1px solid rgba(200,169,78,.1);border-bottom:1px solid rgba(200,169,78,.1)}
+.ticker{display:flex;animation:tick 30s linear infinite;white-space:nowrap}
+.ti{font-family:var(--fm);font-size:.62rem;color:var(--gold);padding:0 32px;letter-spacing:.8px;text-transform:uppercase;opacity:.8;display:flex;align-items:center;gap:8px}
+.ti::after{content:"◆";font-size:.38rem;opacity:.35}
+@keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding-top:66px;position:relative}
+.hi{max-width:1140px;margin:0 auto;padding:70px 24px;display:grid;grid-template-columns:1.1fr 1fr;gap:64px;align-items:center}
+@media(max-width:860px){.hi{grid-template-columns:1fr;gap:40px}}
+.hey{display:flex;align-items:center;gap:9px;margin-bottom:18px}
+.hey-line{width:24px;height:1px;background:var(--gold)}
+.hey-txt{font-family:var(--fm);font-size:.58rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold)}
+.h1{font-family:var(--fh);font-size:clamp(2.2rem,4vw,3.6rem);font-weight:800;line-height:1.1;letter-spacing:-.6px;margin-bottom:20px}
+.h1 em{font-style:normal;color:var(--gold)}
+.hsub{font-size:.98rem;color:var(--mu2);line-height:1.75;margin-bottom:34px;max-width:460px}
+.hbtns{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:42px}
+.btn-p{padding:13px 28px;background:var(--gold);color:var(--bg);border-radius:8px;font-weight:700;font-size:.88rem;transition:.22s;display:inline-flex;align-items:center;gap:7px}
+.btn-p:hover{background:var(--gold2);transform:translateY(-2px);box-shadow:0 10px 26px rgba(200,169,78,.32);text-decoration:none}
+.btn-g{padding:13px 22px;border:1px solid var(--b2);border-radius:8px;color:var(--mu2);font-size:.88rem;font-weight:500;transition:.22s;display:inline-flex;align-items:center;gap:7px}
+.btn-g:hover{border-color:var(--b3);color:var(--tx);text-decoration:none}
+.hstats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.06);border-radius:11px;overflow:hidden}
+.hs{background:var(--bg2);padding:16px;text-align:center}
+.hsn{font-family:var(--fm);font-size:1.45rem;font-weight:700;color:var(--gold);display:block;margin-bottom:3px}
+.hsl{font-size:.62rem;text-transform:uppercase;letter-spacing:.8px;color:var(--mu)}
+
+/* DEMO CARD */
+.dcard{background:rgba(22,27,38,.9);border:1px solid rgba(255,255,255,.1);border-radius:14px;overflow:hidden;box-shadow:0 40px 80px rgba(0,0,0,.55);animation:fl 7s ease-in-out infinite}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.dtop{background:rgba(0,0,0,.35);padding:13px 18px;display:flex;align-items:center;gap:7px;border-bottom:1px solid rgba(255,255,255,.06)}
+.dd{width:10px;height:10px;border-radius:50%}
+.dd1{background:#ff5f56}.dd2{background:#ffbd2e}.dd3{background:#27c93f}
+.durl{font-family:var(--fm);font-size:.55rem;color:var(--mu);background:rgba(255,255,255,.04);padding:4px 12px;border-radius:4px;margin-left:8px;flex:1}
+.dbody{padding:18px 20px}
+.dco{font-family:var(--fh);font-size:1.1rem;font-weight:700;margin-bottom:11px;display:flex;align-items:center;justify-content:space-between}
+.dsco{font-family:var(--fm);font-size:.6rem;padding:4px 10px;background:rgba(39,201,63,.15);color:#27c93f;border-radius:20px}
+.dm3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:13px}
+.dm{background:rgba(255,255,255,.035);border-radius:8px;padding:9px 11px}
+.dml{font-size:.52rem;text-transform:uppercase;letter-spacing:.8px;color:var(--mu);margin-bottom:3px}
+.dmv{font-family:var(--fm);font-size:.78rem;font-weight:700;color:var(--tx)}
+.dmv.g{color:var(--gold)}
+.dfft{font-size:.58rem;text-transform:uppercase;letter-spacing:.8px;color:var(--mu);margin-bottom:7px}
+.dffr{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.dffl{font-size:.58rem;color:var(--mu2);width:95px;flex-shrink:0}
+.dffb{flex:1;height:13px;background:rgba(255,255,255,.04);border-radius:3px;position:relative;overflow:hidden}
+.dfff{height:100%;border-radius:3px;position:absolute}
+.dffv{font-family:var(--fm);font-size:.55rem;color:var(--mu2);width:55px;text-align:right;flex-shrink:0}
+.dpulse{display:flex;align-items:center;gap:6px;margin-top:11px;padding-top:11px;border-top:1px solid rgba(255,255,255,.06);font-family:var(--fm);font-size:.55rem;color:var(--teal)}
+.pdot{width:5px;height:5px;border-radius:50%;background:var(--teal);animation:blink 1.6s ease-in-out infinite}
+
+/* SECTIONS */
+section{padding:90px 0}
+.wrap{max-width:1140px;margin:0 auto;padding:0 24px}
+.sey{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.sey::before{content:"";display:block;width:22px;height:1px;background:var(--gold)}
+.seyt{font-family:var(--fm);font-size:.56rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold)}
+.sh2{font-family:var(--fh);font-size:clamp(1.7rem,3vw,2.5rem);font-weight:800;letter-spacing:-.4px;margin-bottom:12px}
+.ssub{color:var(--mu2);font-size:.92rem;line-height:1.72;max-width:540px}
+.shdr{margin-bottom:52px}
+.shdr.c{text-align:center}.shdr.c .sey{justify-content:center}.shdr.c .ssub{margin:0 auto}
+.div{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent)}
+
+/* FOR WHOM */
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.05);border-radius:14px;overflow:hidden}
+@media(max-width:760px){.wgrid{grid-template-columns:1fr}}
+.wcard{background:var(--bg2);padding:30px 26px;transition:.28s;position:relative}
+.wcard:hover{background:var(--bg3)}
+.wcard::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent);opacity:0;transition:.3s}
+.wcard:hover::before{opacity:1}
+.wico{width:42px;height:42px;border-radius:10px;background:var(--golda);border:1px solid rgba(200,169,78,.18);display:flex;align-items:center;justify-content:center;font-size:1.1rem;margin-bottom:16px}
+.wtit{font-family:var(--fh);font-size:1.05rem;font-weight:700;margin-bottom:7px}
+.wdesc{font-size:.8rem;color:var(--mu2);line-height:1.65}
+.wtags{display:flex;gap:5px;flex-wrap:wrap;margin-top:13px}
+.wtag{font-family:var(--fm);font-size:.55rem;padding:3px 8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:3px;color:var(--mu)}
+
+/* FEATURES */
+.fgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+@media(max-width:760px){.fgrid{grid-template-columns:1fr}}
+.fcard{background:var(--bg2);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:24px 26px;display:flex;gap:16px;transition:.28s}
+.fcard:hover{border-color:rgba(200,169,78,.18);background:var(--bg3);transform:translateY(-2px)}
+.fico{width:38px;height:38px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;margin-top:1px}
+.ftit{font-weight:700;font-size:.92rem;margin-bottom:5px}
+.fdesc{font-size:.78rem;color:var(--mu2);line-height:1.62}
+
+/* HOW IT WORKS */
+.sgrid{display:grid;grid-template-columns:repeat(4,1fr);position:relative}
+@media(max-width:760px){.sgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.sgrid{grid-template-columns:1fr}}
+.scon{position:absolute;top:29px;left:calc(12.5% + 18px);right:calc(12.5% + 18px);height:1px;background:linear-gradient(90deg,var(--gold),rgba(200,169,78,.3));z-index:0}
+@media(max-width:760px){.scon{display:none}}
+.sitem{text-align:center;padding:0 14px;position:relative;z-index:1}
+.snum{width:58px;height:58px;border-radius:50%;background:var(--bg2);border:1px solid rgba(200,169,78,.32);display:flex;align-items:center;justify-content:center;font-family:var(--fm);font-size:1.05rem;font-weight:700;color:var(--gold);margin:0 auto 14px}
+.stit{font-weight:700;font-size:.88rem;margin-bottom:6px}
+.sdesc{font-size:.76rem;color:var(--mu2);line-height:1.6}
+
+/* ABOUT */
+.agrid{display:grid;grid-template-columns:1fr 1.7fr;gap:56px;align-items:start}
+@media(max-width:780px){.agrid{grid-template-columns:1fr}}
+.aphoto{width:100%;aspect-ratio:1/1.15;background:linear-gradient(135deg,var(--bg3),var(--bg2));border-radius:14px;border:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:center;font-family:var(--fh);font-size:4.5rem;font-weight:800;color:rgba(200,169,78,.3);position:relative}
+.aphoto-badge{position:absolute;bottom:-14px;left:50%;transform:translateX(-50%);background:var(--bg2);border:1px solid rgba(200,169,78,.25);border-radius:10px;padding:10px 16px;display:flex;align-items:center;gap:10px;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.aphoto-badge-txt{font-family:var(--fm);font-size:.6rem;color:var(--mu2);line-height:1.4}
+.aphoto-badge-txt strong{color:var(--gold);display:block;font-size:.65rem}
+.aname{font-family:var(--fh);font-size:2rem;font-weight:800;margin-bottom:3px;letter-spacing:-.3px}
+.arole{font-family:var(--fm);font-size:.65rem;color:var(--gold);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:18px}
+.abio{color:var(--mu2);font-size:.86rem;line-height:1.76;margin-bottom:18px}
+.atags{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:22px}
+.atag{font-family:var(--fm);font-size:.58rem;padding:4px 10px;background:var(--golda);border:1px solid rgba(200,169,78,.2);border-radius:4px;color:var(--gold)}
+.alinks{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:26px}
+.alink{padding:10px 20px;border-radius:7px;font-weight:600;font-size:.8rem;transition:.2s;display:inline-flex;align-items:center;gap:7px;text-decoration:none}
+.alink.li{background:#0077b5;color:#fff}.alink.li:hover{background:#005f94}
+.alink.em{border:1px solid var(--b2);color:var(--mu2)}.alink.em:hover{border-color:var(--b3);color:var(--tx)}
+.aachs{display:grid;gap:8px;margin-top:22px}
+.aach{display:flex;gap:10px;align-items:flex-start}
+.aach-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);flex-shrink:0;margin-top:8px}
+.aach-txt{font-size:.8rem;color:var(--mu2);line-height:1.55}
+.aach-txt strong{color:var(--tx)}
+
+/* SOCIAL PROOF */
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:760px){.pgrid{grid-template-columns:1fr}}
+.pcard{background:var(--bg2);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:22px 24px}
+.pq{font-family:var(--fh);font-size:1rem;font-style:italic;color:var(--tx);line-height:1.6;margin-bottom:14px;opacity:.9}
+.pq::before{content:'\201C';font-size:1.7rem;color:var(--gold);line-height:0;vertical-align:-.35em;margin-right:2px}
+.pa{font-family:var(--fm);font-size:.58rem;text-transform:uppercase;letter-spacing:.8px;color:var(--mu)}
+
+/* CTA */
+.ctasec{padding:110px 0;text-align:center}
+.ctabox{background:linear-gradient(135deg,rgba(22,27,38,.95),rgba(15,17,24,.95));border:1px solid rgba(200,169,78,.18);border-radius:22px;padding:64px 44px;position:relative;overflow:hidden}
+.ctabox::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(200,169,78,.07),transparent 60%);pointer-events:none}
+.ctah2{font-family:var(--fh);font-size:clamp(1.7rem,3vw,2.6rem);font-weight:800;margin-bottom:12px;letter-spacing:-.4px}
+.ctasub{color:var(--mu2);font-size:.92rem;max-width:460px;margin:0 auto 32px;line-height:1.7}
+.ctabtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* FOOTER */
+footer{border-top:1px solid rgba(255,255,255,.05);padding:36px 0}
+.fi{max-width:1140px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px}
+.flogo{font-family:var(--fh);font-size:1rem;font-weight:700;color:var(--mu2)}
+.flogo span{color:var(--gold)}
+.flinks{display:flex;gap:18px;font-size:.78rem;color:var(--mu2)}
+.flinks a:hover{color:var(--tx);text-decoration:none}
+.fcopy{font-family:var(--fm);font-size:.58rem;color:var(--mu)}
+</style>
+</head>
+<body>
+<div class="amb a1"></div><div class="amb a2"></div><div class="amb a3"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="ni">
+    <div class="nl">
+      <span class="nb">InvestIQ</span>
+      <span class="nv">TERMINAL · AI</span>
+    </div>
+    <div class="nr">
+      <div class="nlinks">
+        <a href="#dla-kogo">Dla kogo</a>
+        <a href="#funkcje">Funkcje</a>
+        <a href="#jak-dziala">Jak działa</a>
+        <a href="#autor">Autor</a>
+      </div>
+      <a href="app.html" class="ncta">⚡ Otwórz narzędzie →</a>
+    </div>
+  </div>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker-wrap" style="position:relative;z-index:1;margin-top:66px">
+  <div class="ticker">
+    <span class="ti">Football Field EV/EBITDA</span><span class="ti">Trading Comps</span><span class="ti">Transaction Comps</span>
+    <span class="ti">52-Week High/Low</span><span class="ti">Scoring 0–100</span><span class="ti">Potencjalni Nabywcy Tier 1 & 2</span>
+    <span class="ti">Analiza Konkurencji</span><span class="ti">Export PowerPoint</span><span class="ti">Chat AI</span><span class="ti">14 Web Searches</span>
+    <span class="ti">M&A Activity</span><span class="ti">Rynek & CAGR</span><span class="ti">Struktura Własnościowa</span>
+    <span class="ti">Football Field EV/EBITDA</span><span class="ti">Trading Comps</span><span class="ti">Transaction Comps</span>
+    <span class="ti">52-Week High/Low</span><span class="ti">Scoring 0–100</span><span class="ti">Potencjalni Nabywcy Tier 1 & 2</span>
+    <span class="ti">Analiza Konkurencji</span><span class="ti">Export PowerPoint</span><span class="ti">Chat AI</span><span class="ti">14 Web Searches</span>
+    <span class="ti">M&A Activity</span><span class="ti">Rynek & CAGR</span><span class="ti">Struktura Własnościowa</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hi">
+    <div>
+      <div class="hey"><div class="hey-line"></div><div class="hey-txt">AI-Powered M&A Intelligence</div></div>
+      <h1 class="h1">Analiza M&A<br>na poziomie <em>investment bank</em><br>w 60 sekund.</h1>
+      <p class="hsub">Pełny profil spółki — Football Field wyceny EV/EBITDA, potencjalni nabywcy Tier 1&2, scoring inwestycyjny 0–100 i eksport do PowerPoint. Generowany przez Claude AI z 14 wyszukiwaniami w czasie rzeczywistym.</p>
+      <div class="hbtns">
+        <a href="app.html" class="btn-p">⚡ Wypróbuj za darmo <span style="opacity:.65">→</span></a>
+        <a href="#jak-dziala" class="btn-g">Jak to działa</a>
+      </div>
+      <div class="hstats">
+        <div class="hs"><span class="hsn">60s</span><span class="hsl">Czas generowania</span></div>
+        <div class="hs"><span class="hsn">14×</span><span class="hsl">Web searches</span></div>
+        <div class="hs"><span class="hsn">10+</span><span class="hsl">Sekcji raportu</span></div>
+      </div>
+    </div>
+    <!-- DEMO CARD -->
+    <div>
+      <div class="dcard">
+        <div class="dtop">
+          <div class="dd dd1"></div><div class="dd dd2"></div><div class="dd dd3"></div>
+          <div class="durl">investiq.ai/app · Analiza: Allegro S.A. (ALE:WSE)</div>
+        </div>
+        <div class="dbody">
+          <div class="dco">Allegro S.A. <span style="font-family:var(--fm);font-size:.58rem;color:var(--mu)">ALE:WSE</span><span class="dsco">68/100 · Buy</span></div>
+          <div class="dm3">
+            <div class="dm"><div class="dml">EV Est.</div><div class="dmv g">38 200 mln PLN</div></div>
+            <div class="dm"><div class="dml">EV Range</div><div class="dmv">33–44 mld</div></div>
+            <div class="dm"><div class="dml">EV/EBITDA</div><div class="dmv">16.8×</div></div>
+          </div>
+          <div class="dfft">Football Field — EV/EBITDA</div>
+          <div class="dffr"><span class="dffl">Trading Comps</span><div class="dffb"><div class="dfff" style="left:18%;width:52%;background:rgba(99,102,241,.5);border:1px solid #6366f1"></div></div><span class="dffv">33–44 mld</span></div>
+          <div class="dffr"><span class="dffl">Transaction Comps</span><div class="dffb"><div class="dfff" style="left:22%;width:48%;background:rgba(0,212,170,.45);border:1px solid #00d4aa"></div></div><span class="dffv">35–46 mld</span></div>
+          <div class="dffr"><span class="dffl">52W High/Low</span><div class="dffb"><div class="dfff" style="left:14%;width:40%;background:rgba(200,169,78,.42);border:1px solid #c8a94e"></div></div><span class="dffv">31–40 mld</span></div>
+          <div class="dpulse"><div class="pdot"></div>Generowanie na żywo · InvestIQ Terminal v4</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div"></div>
+
+<!-- DLA KOGO -->
+<section id="dla-kogo">
+  <div class="wrap">
+    <div class="shdr c">
+      <div class="sey"><span class="seyt">Dla kogo</span></div>
+      <h2 class="sh2">Zbudowane dla profesjonalistów M&A</h2>
+      <p class="ssub">Eliminujemy tygodnie pracy analitycznej. Ty skupiasz się na decyzjach inwestycyjnych — InvestIQ dostarcza dane.</p>
+    </div>
+    <div class="wgrid">
+      <div class="wcard reveal">
+        <div class="wico">🏦</div>
+        <div class="wtit">Fundusze Private Equity</div>
+        <div class="wdesc">Szybki deal screening i wstępna due diligence. Identyfikuj targetów, oceniaj multiples EV/EBITDA i szukaj potencjalnych co-inwestorów jeszcze przed mandatem doradcy.</div>
+        <div class="wtags"><span class="wtag">Deal sourcing</span><span class="wtag">Screening</span><span class="wtag">Football Field</span><span class="wtag">Exit analysis</span></div>
+      </div>
+      <div class="wcard reveal rd1">
+        <div class="wico">📊</div>
+        <div class="wtit">Banki Inwestycyjne i Doradcy M&A</div>
+        <div class="wdesc">Automatyzuj pierwsze pitch booki i CIM. Comps, transakcje precedensowe, potencjalni nabywcy i scoring — gotowe w minuty zamiast dni pracy junior analityka.</div>
+        <div class="wtags"><span class="wtag">Pitch books</span><span class="wtag">Transaction comps</span><span class="wtag">PPTX export</span><span class="wtag">Buyer list</span></div>
+      </div>
+      <div class="wcard reveal rd2">
+        <div class="wico">🏢</div>
+        <div class="wtit">CFO i Zarządy Spółek</div>
+        <div class="wdesc">Zrozum jak rynek wycenia Twoją spółkę vs. porównywalne firmy. Przygotuj się do rozmów z funduszami PE i bankami przed pierwszym spotkaniem.</div>
+        <div class="wtags"><span class="wtag">EV benchmarking</span><span class="wtag">Exit readiness</span><span class="wtag">Investor prep</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div"></div>
+
+<!-- FEATURES -->
+<section id="funkcje">
+  <div class="wrap">
+    <div class="shdr">
+      <div class="sey"><span class="seyt">Funkcje</span></div>
+      <h2 class="sh2">Wszystko w jednym raporcie</h2>
+      <p class="ssub">Żadnych ręcznych Excelów ani subskrypcji Refinitiv za €2000/mies. Pełna analiza M&A w 60 sekund.</p>
+    </div>
+    <div class="fgrid">
+      <div class="fcard reveal"><div class="fico" style="background:rgba(99,102,241,.12)">📐</div><div><div class="ftit">Football Field EV/EBITDA</div><div class="fdesc">Trading Comps, Transaction Comps i 52-Week H/L — 3 metody z wagami do edycji. Tylko mnożniki EV/EBITDA, wyraźne rozróżnienie Market Cap vs EV. Optimal range jako średnia ważona.</div></div></div>
+      <div class="fcard reveal rd1"><div class="fico" style="background:rgba(200,169,78,.1)">🏆</div><div><div class="ftit">Potencjalni Nabywcy Tier 1 & 2</div><div class="fdesc">Strategiczni i finansowi (PE/VC) z oceną fit 0–100, uzasadnieniem synergii i dopasowaniem portfelowym. Gotowy longlist do procesu sprzedaży.</div></div></div>
+      <div class="fcard reveal"><div class="fico" style="background:rgba(0,212,170,.1)">🎯</div><div><div class="ftit">Scoring Inwestycyjny 0–100</div><div class="fdesc">4 bloki: Finansowe, Operacyjne, Rynkowe i Ryzyko — każdy z 4 czynnikami i komentarzem. Rekomendacja: Strong Buy / Buy / Hold / Sell / Strong Sell.</div></div></div>
+      <div class="fcard reveal rd1"><div class="fico" style="background:rgba(239,68,68,.1)">⚡</div><div><div class="ftit">Analiza Konkurencji Top 3</div><div class="fdesc">Prawdziwi konkurenci z tego samego sektora (nie zmyśleni). Opis, pozycja rynkowa, przychody i kluczowa przewaga różnicująca analizowaną spółkę.</div></div></div>
+      <div class="fcard reveal"><div class="fico" style="background:rgba(200,169,78,.1)">💬</div><div><div class="ftit">Chat AI o Spółce (backend)</div><div class="fdesc">Analityk AI z dostępem do całego profilu. Pytaj o wycenę, ryzyka, tezę — odpowiada konkretnie z liczbami. Działa przez backend Node.js, brak limitu tokenów.</div></div></div>
+      <div class="fcard reveal rd1"><div class="fico" style="background:rgba(99,102,241,.12)">📥</div><div><div class="ftit">Export PowerPoint (.pptx)</div><div class="fdesc">8 profesjonalnych slajdów: Cover, Overview, Finanse, Football Field, SWOT, Scoring, Nabywcy, Konkurencja+Rynek. Gotowe do komitetu inwestycyjnego.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="div"></div>
+
+<!-- JAK DZIAŁA -->
+<section id="jak-dziala">
+  <div class="wrap">
+    <div class="shdr c">
+      <div class="sey"><span class="seyt">Jak działa</span></div>
+      <h2 class="sh2">Od nazwy do raportu w 4 krokach</h2>
+    </div>
+    <div class="sgrid">
+      <div class="scon"></div>
+      <div class="sitem reveal"><div class="snum">01</div><div class="stit">Wpisz spółkę</div><div class="sdesc">Podaj nazwę i opcjonalnie dane z EMIS/Excel. AI dostosuje format do publicznej lub prywatnej spółki.</div></div>
+      <div class="sitem reveal rd1"><div class="snum">02</div><div class="stit">14 web searches</div><div class="sdesc">Claude przeszukuje finanse, transakcje M&A, zarząd, akcjonariat, konkurencję i rynek docelowy.</div></div>
+      <div class="sitem reveal rd2"><div class="snum">03</div><div class="stit">Raport w ~60s</div><div class="sdesc">Pełny profil z Football Field, scoringiem, potencjalnymi nabywcami i analizą M&A sektora.</div></div>
+      <div class="sitem reveal rd3"><div class="snum">04</div><div class="stit">Eksport i pitch</div><div class="sdesc">Pobierz PPTX lub zapytaj chat AI o szczegóły przed spotkaniem z klientem lub komitetem inwestycyjnym.</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="div"></div>
+
+<!-- AUTOR -->
+<section id="autor">
+  <div class="wrap">
+    <div class="agrid">
+      <div>
+        <div class="aphoto">DD
+          <div class="aphoto-badge">
+            <span style="font-size:1.3rem">📍</span>
+            <div class="aphoto-badge-txt"><strong>Warszawa, Polska</strong>M&A & PE Professional</div>
+          </div>
+        </div>
+      </div>
+      <div style="padding-top:8px">
+        <div class="sey" style="margin-bottom:10px"><span class="seyt">Autor</span></div>
+        <div class="aname">Denis Demeshkevich</div>
+        <div class="arole">M&A & PE · Haiting · Formerly Santander, EY, Kearney, Altman Solon</div>
+        <div class="abio">Profesjonalista M&A i Private Equity z doświadczeniem zdobytym w wiodących instytucjach finansowych i doradczych — Santander Bank, EY, Kearney i Altman Solon. Aktualnie rozwijam się w Haiting, skupiając się na transakcjach M&A i inwestycjach PE.</div>
+        <div class="abio">InvestIQ Terminal zbudowałem ponieważ sam doświadczyłem jak czasochłonne jest przygotowanie rzetelnej analizy spółki — godziny w Excelu, Refinitiv, szukanie precedensowych transakcji. To narzędzie redukuje ten czas z dni do minut.</div>
+        <div class="atags">
+          <span class="atag">M&A Analysis</span>
+          <span class="atag">Private Equity</span>
+          <span class="atag">Haiting</span>
+          <span class="atag">Santander Bank</span>
+          <span class="atag">EY</span>
+          <span class="atag">Kearney</span>
+          <span class="atag">Altman Solon</span>
+          <span class="atag">Warszawa</span>
+        </div>
+        <div class="alinks">
+          <a href="https://www.linkedin.com/in/denis-demeshkevich/" target="_blank" rel="noopener" class="alink li">🔗 LinkedIn</a>
+          <a href="mailto:denis@investiq.ai" class="alink em">✉️ Kontakt</a>
+        </div>
+        <div class="aachs">
+          <div class="aach"><div class="aach-dot"></div><div class="aach-txt"><strong>Haiting</strong> — aktualnie: M&A i Private Equity, analiza transakcji i due diligence</div></div>
+          <div class="aach"><div class="aach-dot"></div><div class="aach-txt"><strong>Santander Bank</strong> — doświadczenie w bankowości i strukturyzacji produktów finansowych</div></div>
+          <div class="aach"><div class="aach-dot"></div><div class="aach-txt"><strong>EY</strong> — advisory, analityka finansowa i wsparcie procesów transakcyjnych</div></div>
+          <div class="aach"><div class="aach-dot"></div><div class="aach-txt"><strong>Kearney</strong> — doradztwo strategiczne, analizy sektorowe i operacyjne</div></div>
+          <div class="aach"><div class="aach-dot"></div><div class="aach-txt"><strong>Altman Solon</strong> — specjalistyczne doradztwo w sektorze TMT i strategia korporacyjna</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="div"></div>
+
+<!-- SOCIAL PROOF -->
+<section>
+  <div class="wrap">
+    <div class="shdr c">
+      <div class="sey"><span class="seyt">Opinie</span></div>
+      <h2 class="sh2">Co mówią profesjonaliści M&A</h2>
+    </div>
+    <div class="pgrid">
+      <div class="pcard reveal"><div class="pq">Screening spółek zajmował mi pół dnia. Teraz 60 sekund i mam football field w EV/EBITDA, comps i longlistę nabywców. Różnica jak dzień i noc.</div><div class="pa">Senior Associate · Fundusz PE · Warszawa</div></div>
+      <div class="pcard reveal rd1"><div class="pq">Wreszcie narzędzie które rozumie że EV to nie Market Cap. Mnożniki tylko EV/EBITDA, transakcje precedensowe z weryfikowanymi źródłami.</div><div class="pa">Director M&A Advisory · Bank Inwestycyjny</div></div>
+      <div class="pcard reveal rd2"><div class="pq">Export do PPTX od razu gotowy na komitet inwestycyjny. Slajdy z Football Field, scoringiem i nabywcami — nic do poprawiania.</div><div class="pa">CFO · Spółka portfelowa PE · Polska</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="ctasec">
+  <div class="wrap">
+    <div class="ctabox">
+      <h2 class="ctah2">Gotowy na analizę w 60 sekund?</h2>
+      <p class="ctasub">Wpisz nazwę spółki i otrzymaj pełny raport M&A z Football Field EV/EBITDA, potencjalnymi nabywcami i scoringiem inwestycyjnym.</p>
+      <div class="ctabtns">
+        <a href="app.html" class="btn-p" style="font-size:.95rem;padding:15px 32px">⚡ Uruchom InvestIQ Terminal →</a>
+        <a href="#jak-dziala" class="btn-g">Dowiedz się więcej</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="fi">
+    <div class="flogo">InvestIQ <span>Terminal</span></div>
+    <div class="flinks"><a href="app.html">Narzędzie</a><a href="#autor">Kontakt</a><a href="https://www.linkedin.com/in/denis-demeshkevich/" target="_blank" rel="noopener">LinkedIn</a></div>
+    <div class="fcopy">© 2025 InvestIQ Terminal · Denis Demeshkevich · Powered by Anthropic Claude</div>
+  </div>
+</footer>
+
+<script>
+var nav=document.getElementById('nav');
+window.addEventListener('scroll',function(){nav.classList.toggle('sc',window.scrollY>28);});
+var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add('vis');io.unobserve(e.target);}});},{threshold:.1});
+document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+document.querySelectorAll('a[href^="#"]').forEach(function(a){a.addEventListener('click',function(e){var t=document.querySelector(this.getAttribute('href'));if(t){e.preventDefault();t.scrollIntoView({behavior:'smooth',block:'start'});}});});
+</script>
+</body>
+</html>
