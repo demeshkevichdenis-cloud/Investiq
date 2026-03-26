@@ -1,177 +1,207 @@
-# 🚀 INSTRUKCJA URUCHOMIENIA - PE Company Profiler Backend
+# InvestIQ Terminal - Setup and Run Guide
 
-## ✅ Już masz zainstalowane Node.js - świetnie!
+This repository contains:
 
----
+- `app.html` - the main InvestIQ Terminal application
+- `index.html` - the landing page
+- `server.js` - the backend API server
+- `package.json` - Node.js dependencies and scripts
+- `env.txt` - an environment file template
 
-## 📁 KROK 1: Sprawdź pliki
+## Requirements
 
-W folderze **backend/** powinny być te pliki:
-- ✅ server.js
-- ✅ package.json  
-- ✅ .env
-- ✅ .env.example
+Before you start, make sure you have:
 
-Jeśli czegoś brakuje - napisz!
+- Node.js 18 or newer
+- npm
+- an Anthropic API key
 
----
+You can verify Node.js with:
 
-## ⚡ KROK 2: Instalacja bibliotek (JEDNORAZOWO)
+```bash
+node --version
+```
 
-### Windows:
-1. Otwórz folder **backend**
-2. W pasku adresu folderu wpisz: **cmd** i naciśnij Enter
-3. W czarnym oknie wpisz:
+## 1. Install dependencies
+
+Open a terminal in the project root and run:
 
 ```bash
 npm install
 ```
 
-Poczekaj ~30 sekund. Zobaczysz instalację bibliotek:
+This installs the backend dependencies required by `server.js`.
+
+## 2. Create the environment file
+
+The server reads variables from a `.env` file.
+
+Create a new file named `.env` in the project root and copy the contents of `env.txt` into it.
+
+Example:
+
+```env
+ANTHROPIC_API_KEY=your_anthropic_api_key_here
+MODEL=claude-haiku-4-5-20251001
+PORT=3000
+ALLOWED_ORIGINS=*
 ```
-added 150 packages...
-```
 
----
+Notes:
 
-## 🎯 KROK 3: Uruchom serwer
+- `ANTHROPIC_API_KEY` is required
+- `MODEL` is optional; if omitted, the server defaults to `claude-haiku-4-5-20251001`
+- `PORT` is optional; the default is `3000`
 
-W tym samym oknie wpisz:
+## 3. Start the backend server
+
+Run:
 
 ```bash
 npm start
 ```
 
-### ✅ Jeśli wszystko działa, zobaczysz:
+If everything is configured correctly, you should see output similar to:
 
-```
-🚀 PE Company Profiler API server running on port 3000
-📊 Health check: http://localhost:3000/api/health
-🔧 API endpoint: http://localhost:3000/api/generate-profile
-```
-
-### ⚠️ WAŻNE: 
-**ZOSTAW TO OKNO OTWARTE!** Serwer musi działać cały czas, gdy używasz aplikacji.
-
----
-
-## 🌐 KROK 4: Otwórz frontend
-
-### Otwórz w przeglądarce plik:
-```
-profiler-with-backend.html
+```text
+InvestIQ Terminal v5.0 - port 3000
+Model: claude-haiku-4-5-20251001
+Anthropic key: loaded
+PPTX: enabled
 ```
 
-### Testuj:
-1. Wpisz: **Tesla**
-2. Kliknij: **Stwórz profil**
-3. Poczekaj 15-20 sekund
-4. **Gotowe!** 🎉
+The backend exposes these endpoints:
 
----
+- `GET /api/health`
+- `POST /api/generate-profile`
+- `POST /api/chat`
+- `POST /api/export-pptx`
 
-## 🐛 Rozwiązywanie problemów
+Health check URL:
 
-### Problem 1: "npm nie jest rozpoznawany..."
-
-**Rozwiązanie:**
-1. Sprawdź czy Node.js jest zainstalowany:
-   ```bash
-   node --version
-   ```
-2. Jeśli nie działa → zrestartuj komputer
-3. Sprawdź ponownie
-
----
-
-### Problem 2: "Port 3000 jest już zajęty"
-
-**Rozwiązanie:**
-1. Zamknij wszystkie programy używające port 3000
-2. LUB zmień port w pliku `.env`:
-   ```
-   PORT=3001
-   ```
-3. Uruchom ponownie: `npm start`
-
----
-
-### Problem 3: "Cannot find module..."
-
-**Rozwiązanie:**
-1. Usuń folder `node_modules` (jeśli istnieje)
-2. Uruchom ponownie:
-   ```bash
-   npm install
-   npm start
-   ```
-
----
-
-### Problem 4: "ANTHROPIC_API_KEY is not set"
-
-**Rozwiązanie:**
-1. Sprawdź czy plik `.env` istnieje w folderze backend
-2. Otwórz `.env` i sprawdź czy jest tam Twój klucz:
-   ```
-   ANTHROPIC_API_KEY=sk-ant-api03-B8TPg4E07WAnSt0V2u9RYIGN...
-   ```
-
----
-
-## 🔄 Jak zatrzymać serwer?
-
-W oknie terminala:
-- **Windows:** Naciśnij **Ctrl + C**
-- Potwierdź: **Y** i Enter
-
----
-
-## 💡 Wskazówki
-
-### Zawsze gdy chcesz użyć aplikacji:
-1. Otwórz folder **backend**
-2. Wpisz w pasku adresu: **cmd**
-3. W oknie: `npm start`
-4. Otwórz **profiler-with-backend.html**
-
-### Autostart (opcjonalnie):
-Stwórz plik `start.bat` w folderze backend:
-```batch
-@echo off
-cd /d "%~dp0"
-npm start
-pause
-```
-
-Kliknij ten plik → automatycznie uruchomi serwer!
-
----
-
-## 📊 Test połączenia
-
-Gdy serwer działa, otwórz w przeglądarce:
-```
+```text
 http://localhost:3000/api/health
 ```
 
-Powinieneś zobaczyć:
-```json
-{
-  "status": "ok",
-  "timestamp": "2025-01-13T12:34:56.789Z"
-}
+Keep this terminal running while you use the app.
+
+## 4. Open the frontend
+
+You have two HTML entry points:
+
+- Open `index.html` if you want the landing page
+- Open `app.html` if you want to use the full terminal directly
+
+For the main product workflow, open `app.html` in your browser.
+
+## 5. Typical usage flow
+
+1. Start the backend with `npm start`
+2. Open `app.html`
+3. Enter a company name
+4. Optionally add a website URL and financial input
+5. Generate the investment profile
+6. Review the report sections, ask follow-up questions in chat, or export to PowerPoint
+
+## Main features
+
+The application currently supports:
+
+- AI-generated M&A / investment company profiles
+- valuation summary and Football Field analysis
+- financial overview and management summary
+- competitors, market, M&A activity, and potential acquirers
+- follow-up chat based on the generated profile
+- PowerPoint export via the backend
+- print / PDF export from the browser
+
+## Troubleshooting
+
+### `npm` is not recognized
+
+Install Node.js and restart the terminal.
+
+Then verify again:
+
+```bash
+node --version
+npm --version
 ```
 
-Jeśli widzisz to ☝️ - **BACKEND DZIAŁA POPRAWNIE!** ✅
+### `ANTHROPIC_API_KEY` is missing or invalid
 
----
+Check that:
 
-## 🎉 To wszystko!
+- the `.env` file exists in the project root
+- `ANTHROPIC_API_KEY` is present
+- the key is valid and active
 
-Masz pytania? Napisz dokładnie:
-1. Na którym kroku jesteś
-2. Jaki błąd widzisz (zrzut ekranu pomaga!)
-3. Co pokazuje terminal
+### Port 3000 is already in use
 
-Pomogę rozwiązać każdy problem! 🚀
+Change the port in `.env`:
+
+```env
+PORT=3001
+```
+
+Then restart the server.
+
+If you change the port, update the frontend requests as well, because `app.html` currently calls `http://localhost:3000/...` directly.
+
+### `Failed to fetch` in the browser
+
+This usually means the backend is not running.
+
+Check that:
+
+- `npm start` is still running
+- the server started without errors
+- the server is listening on port `3000`
+
+### `Cannot find module ...`
+
+Try reinstalling dependencies:
+
+```bash
+npm install
+```
+
+If the issue persists, remove `node_modules` and install again.
+
+### PowerPoint export does not work
+
+The backend uses `pptxgenjs` for `.pptx` export. Reinstall dependencies if export fails:
+
+```bash
+npm install
+```
+
+## Stop the server
+
+Press:
+
+```text
+Ctrl + C
+```
+
+in the terminal running `npm start`.
+
+## Quick start
+
+```bash
+npm install
+```
+
+Create `.env`, then run:
+
+```bash
+npm start
+```
+
+Finally, open:
+
+```text
+app.html
+```
+
+If `http://localhost:3000/api/health` returns JSON with `status: "ok"`, the backend is running correctly.
